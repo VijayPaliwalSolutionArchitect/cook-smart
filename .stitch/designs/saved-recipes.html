@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CookSmart — Saved Recipes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body text-base leading-6 antialiased min-h-screen flex justify-center">
+  <div class="w-full max-w-[390px] min-h-screen bg-canvas flex flex-col relative">
+    <!-- Top App Bar (56px) -->
+    <header class="h-14 px-4 flex items-center justify-between gap-3 border-b border-subtle bg-canvas shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="home.html"
+           aria-label="Back to Home"
+           class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-surface border border-subtle flex items-center justify-center text-text-primary hover:bg-elevated transition-colors duration-200 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+        <h1 class="font-headline text-[20px] leading-7 font-bold text-text-primary truncate">Saved Recipes</h1>
+      </div>
+
+      <a href="ingredient-input.html"
+         aria-label="Add ingredients to generate a recipe"
+         class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-primary hover:bg-primary-hover text-on-primary flex items-center justify-center transition-colors duration-200 shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14"/>
+          <path d="M5 12h14"/>
+        </svg>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 pb-24 flex flex-col gap-4">
+      <!-- Saved Count + Search + Filter Chips -->
+      <section aria-label="Search and filter saved recipes" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <p id="saved-count-label" class="text-sm text-text-secondary font-semibold tabular-nums">
+            6 saved recipes
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 min-h-[44px] bg-surface border border-subtle rounded-card px-3.5 focus-within:border-primary transition-colors duration-200">
+          <svg class="w-4 h-4 text-text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search"
+                 id="saved-search"
+                 placeholder="Search saved recipes..."
+                 aria-label="Search saved recipes"
+                 class="w-full bg-transparent border-0 text-text-primary placeholder:text-text-muted text-sm focus:ring-0 p-0 min-h-[44px]">
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" role="tablist" aria-label="Saved recipe filters">
+          <button type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-filter="all"
+                  class="filter-chip min-h-[44px] px-4 rounded-chip bg-primary text-on-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            All
+          </button>
+          <button type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-filter="under30"
+                  class="filter-chip min-h-[44px] px-4 rounded-chip bg-elevated border border-subtle text-text-secondary hover:text-text-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            Under 30m
+          </button>
+          <button type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-filter="vegan"
+                  class="filter-chip min-h-[44px] px-4 rounded-chip bg-elevated border border-subtle text-text-secondary hover:text-text-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            Vegan
+          </button>
+        </div>
+      </section>
+
+      <!-- 2-Column Saved Recipes Grid -->
+      <section aria-label="Saved recipes list">
+        <div id="saved-grid" class="grid grid-cols-2 gap-4 items-stretch">
+          <!-- Card 1 -->
+          <article data-tags="under30" class="saved-card relative h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <a href="recipe-result.html" class="flex-1 flex flex-col">
+              <div class="h-28 w-full bg-elevated overflow-hidden">
+                <img src="../images/recipe_skillet_chicken.jpg"
+                     alt="Garlic Herb Skillet Chicken"
+                     class="w-full h-full object-cover">
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <h2 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Garlic Herb Skillet Chicken</h2>
+                <div class="flex items-center gap-1.5 text-xs text-text-muted tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>25 mins</span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    aria-label="Unsave Garlic Herb Skillet Chicken"
+                    aria-pressed="true"
+                    class="bookmark-btn absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/85 border border-subtle text-primary flex items-center justify-center hover:bg-elevated transition-colors duration-200">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </article>
+
+          <!-- Card 2 -->
+          <article data-tags="under30" class="saved-card relative h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <a href="recipe-result.html" class="flex-1 flex flex-col">
+              <div class="h-28 w-full bg-elevated overflow-hidden">
+                <img src="../images/featured_salmon_bowl.jpg"
+                     alt="Miso Glazed Salmon Bowl"
+                     class="w-full h-full object-cover">
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <h2 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Miso Glazed Salmon Bowl</h2>
+                <div class="flex items-center gap-1.5 text-xs text-text-muted tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>25 mins</span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    aria-label="Unsave Miso Glazed Salmon Bowl"
+                    aria-pressed="true"
+                    class="bookmark-btn absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/85 border border-subtle text-primary flex items-center justify-center hover:bg-elevated transition-colors duration-200">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </article>
+
+          <!-- Card 3 -->
+          <article data-tags="vegan" class="saved-card relative h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <a href="recipe-result.html" class="flex-1 flex flex-col">
+              <div class="h-28 w-full bg-elevated overflow-hidden">
+                <img src="../images/popular_thai_curry.jpg"
+                     alt="Green Coconut Curry"
+                     class="w-full h-full object-cover">
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <h2 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Green Coconut Curry</h2>
+                <div class="flex items-center gap-1.5 text-xs text-text-muted tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>30 mins</span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    aria-label="Unsave Green Coconut Curry"
+                    aria-pressed="true"
+                    class="bookmark-btn absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/85 border border-subtle text-primary flex items-center justify-center hover:bg-elevated transition-colors duration-200">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </article>
+
+          <!-- Card 4 -->
+          <article data-tags="under30" class="saved-card relative h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <a href="recipe-result.html" class="flex-1 flex flex-col">
+              <div class="h-28 w-full bg-elevated overflow-hidden">
+                <img src="../images/featured_shakshuka.jpg"
+                     alt="Smoky Garlic Shakshuka"
+                     class="w-full h-full object-cover">
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <h2 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Smoky Garlic Shakshuka</h2>
+                <div class="flex items-center gap-1.5 text-xs text-text-muted tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>20 mins</span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    aria-label="Unsave Smoky Garlic Shakshuka"
+                    aria-pressed="true"
+                    class="bookmark-btn absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/85 border border-subtle text-primary flex items-center justify-center hover:bg-elevated transition-colors duration-200">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </article>
+
+          <!-- Card 5 -->
+          <article data-tags="under30 vegan" class="saved-card relative h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <a href="recipe-result.html" class="flex-1 flex flex-col">
+              <div class="h-28 w-full bg-elevated overflow-hidden">
+                <img src="../images/popular_berry_oats.jpg"
+                     alt="Warm Spiced Berry Oats"
+                     class="w-full h-full object-cover">
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <h2 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Warm Spiced Berry Oats</h2>
+                <div class="flex items-center gap-1.5 text-xs text-text-muted tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>10 mins</span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    aria-label="Unsave Warm Spiced Berry Oats"
+                    aria-pressed="true"
+                    class="bookmark-btn absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/85 border border-subtle text-primary flex items-center justify-center hover:bg-elevated transition-colors duration-200">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </article>
+
+          <!-- Card 6 -->
+          <article data-tags="vegan" class="saved-card relative h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <a href="recipe-result.html" class="flex-1 flex flex-col">
+              <div class="h-28 w-full bg-elevated overflow-hidden">
+                <img src="../images/featured_mushroom_risotto.jpg"
+                     alt="Wild Mushroom Risotto"
+                     class="w-full h-full object-cover">
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <h2 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Wild Mushroom Risotto</h2>
+                <div class="flex items-center gap-1.5 text-xs text-text-muted tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span>35 mins</span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    aria-label="Unsave Wild Mushroom Risotto"
+                    aria-pressed="true"
+                    class="bookmark-btn absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/85 border border-subtle text-primary flex items-center justify-center hover:bg-elevated transition-colors duration-200">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed 4-Tab Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation"
+         class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 bg-surface border-t border-subtle px-2 py-2">
+      <ul class="grid grid-cols-4 gap-1 items-center">
+        <li>
+          <a href="home.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="ingredient-input.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3v18"/>
+              <path d="M19 3v18"/>
+              <path d="M5 9h14"/>
+              <path d="M5 15h14"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Ingredients</span>
+          </a>
+        </li>
+        <li>
+          <a href="recipe-result.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Recipe</span>
+          </a>
+        </li>
+        <li>
+          <a href="saved-recipes.html"
+             aria-current="page"
+             class="min-w-[44px] min-h-[48px] rounded-chip bg-elevated text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Saved</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var filterChips = document.querySelectorAll('.filter-chip');
+      var cards = document.querySelectorAll('.saved-card');
+      var countLabel = document.getElementById('saved-count-label');
+      var searchInput = document.getElementById('saved-search');
+      var activeFilter = 'all';
+      var searchQuery = '';
+
+      function updateVisibleCards() {
+        var visible = 0;
+        cards.forEach(function (card) {
+          var tags = (card.getAttribute('data-tags') || '').split(' ');
+          var title = (card.querySelector('h2') ? card.querySelector('h2').textContent : '').toLowerCase();
+          var matchesFilter = activeFilter === 'all' || tags.indexOf(activeFilter) !== -1;
+          var matchesSearch = !searchQuery || title.indexOf(searchQuery) !== -1;
+          var show = matchesFilter && matchesSearch;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        countLabel.textContent = visible + (visible === 1 ? ' saved recipe' : ' saved recipes');
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          searchQuery = searchInput.value.trim().toLowerCase();
+          updateVisibleCards();
+        });
+      }
+
+      filterChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeFilter = chip.getAttribute('data-filter');
+          filterChips.forEach(function (c) {
+            c.setAttribute('aria-selected', 'false');
+            c.classList.remove('bg-primary', 'text-on-primary');
+            c.classList.add('bg-elevated', 'border', 'border-subtle', 'text-text-secondary');
+          });
+          chip.setAttribute('aria-selected', 'true');
+          chip.classList.remove('bg-elevated', 'border', 'border-subtle', 'text-text-secondary');
+          chip.classList.add('bg-primary', 'text-on-primary');
+          updateVisibleCards();
+        });
+      });
+
+      document.querySelectorAll('.bookmark-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pressed = btn.getAttribute('aria-pressed') === 'true';
+          var next = !pressed;
+          btn.setAttribute('aria-pressed', String(next));
+          var svg = btn.querySelector('svg');
+          if (next) {
+            btn.classList.remove('text-text-muted');
+            btn.classList.add('text-primary');
+            svg.setAttribute('fill', 'currentColor');
+          } else {
+            btn.classList.remove('text-primary');
+            btn.classList.add('text-text-muted');
+            svg.setAttribute('fill', 'none');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

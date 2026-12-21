@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CookSmart — Recipe Details</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body text-base leading-6 antialiased min-h-screen flex justify-center">
+  <div class="w-full max-w-[390px] min-h-screen bg-canvas flex flex-col relative">
+    <!-- Full-Bleed Moody Hero Image with Floating Controls -->
+    <div class="relative w-full h-64 bg-surface overflow-hidden shrink-0">
+      <img src="../images/recipe_skillet_chicken.jpg"
+           alt="Garlic Herb Skillet Chicken and Cherry Tomatoes"
+           class="w-full h-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/40 to-canvas/30" aria-hidden="true"></div>
+
+      <header class="absolute top-0 left-0 right-0 px-4 pt-3 flex items-center justify-between gap-3 z-10">
+        <a href="ingredient-input.html"
+           aria-label="Back to Ingredients"
+           class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/80 border border-subtle flex items-center justify-center text-text-primary hover:bg-elevated transition-colors duration-200">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </a>
+
+        <button type="button"
+                id="header-save-btn"
+                aria-label="Save recipe"
+                aria-pressed="false"
+                class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-canvas/80 border border-subtle flex items-center justify-center text-text-primary hover:bg-elevated transition-colors duration-200">
+          <svg id="header-save-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+      </header>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 -mt-6 relative z-10 pb-24 flex flex-col gap-6">
+      <!-- Title, 3-Column Metadata Stat Cards, and Save CTA -->
+      <section aria-label="Recipe overview" class="flex flex-col gap-4">
+        <h1 class="font-headline text-[24px] leading-8 font-bold text-text-primary text-balance">
+          Garlic Herb Skillet Chicken &amp; Cherry Tomatoes
+        </h1>
+
+        <div class="grid grid-cols-3 gap-2 items-stretch">
+          <div class="bg-surface border border-subtle rounded-card p-3 flex flex-col items-center justify-center text-center gap-1">
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span class="text-sm font-headline font-bold text-text-primary tabular-nums">25 mins</span>
+            <span class="text-xs text-text-muted">Cook Time</span>
+          </div>
+
+          <div class="bg-surface border border-subtle rounded-card p-3 flex flex-col items-center justify-center text-center gap-1">
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span class="text-sm font-headline font-bold text-text-primary tabular-nums">2 servings</span>
+            <span class="text-xs text-text-muted">Portions</span>
+          </div>
+
+          <div class="bg-surface border border-subtle rounded-card p-3 flex flex-col items-center justify-center text-center gap-1">
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4"/>
+              <path d="m16.2 7.8 2.9-2.9"/>
+              <path d="M18 12h4"/>
+              <path d="m16.2 16.2 2.9 2.9"/>
+              <path d="M12 18v4"/>
+              <path d="m4.9 19.1 2.9-2.9"/>
+              <path d="M2 12h4"/>
+              <path d="m4.9 4.9 2.9 2.9"/>
+            </svg>
+            <span class="text-sm font-headline font-bold text-text-primary">Easy</span>
+            <span class="text-xs text-text-muted">Level</span>
+          </div>
+        </div>
+
+        <!-- Primary Save Recipe Button -->
+        <button type="button"
+                id="main-save-btn"
+                aria-pressed="false"
+                class="min-h-[48px] w-full bg-primary hover:bg-primary-hover text-on-primary rounded-card px-5 py-3 flex items-center justify-center gap-2.5 font-headline font-bold text-base transition-colors duration-200">
+          <svg id="main-save-icon" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span id="main-save-label">Save Recipe</span>
+        </button>
+      </section>
+
+      <!-- Checkable Ingredients List -->
+      <section aria-labelledby="ingredients-heading" class="bg-surface border border-subtle rounded-card p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="ingredients-heading" class="font-headline text-[18px] leading-6 font-bold text-text-primary">Ingredients</h2>
+          <span class="text-xs font-semibold text-text-muted tabular-nums">5 items</span>
+        </div>
+
+        <ul class="flex flex-col divide-y divide-subtle">
+          <li>
+            <label class="min-h-[44px] py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" class="peer w-5 h-5 rounded border-subtle bg-elevated text-primary focus:ring-primary focus:ring-offset-0">
+                <span class="text-base text-text-primary font-semibold peer-checked:line-through peer-checked:text-text-muted transition-colors duration-200">Chicken Breasts</span>
+              </span>
+              <span class="text-sm text-text-secondary font-semibold tabular-nums shrink-0">2</span>
+            </label>
+          </li>
+          <li>
+            <label class="min-h-[44px] py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" class="peer w-5 h-5 rounded border-subtle bg-elevated text-primary focus:ring-primary focus:ring-offset-0">
+                <span class="text-base text-text-primary font-semibold peer-checked:line-through peer-checked:text-text-muted transition-colors duration-200">Cherry Tomatoes</span>
+              </span>
+              <span class="text-sm text-text-secondary font-semibold tabular-nums shrink-0">1 cup</span>
+            </label>
+          </li>
+          <li>
+            <label class="min-h-[44px] py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" class="peer w-5 h-5 rounded border-subtle bg-elevated text-primary focus:ring-primary focus:ring-offset-0">
+                <span class="text-base text-text-primary font-semibold peer-checked:line-through peer-checked:text-text-muted transition-colors duration-200">Olive Oil</span>
+              </span>
+              <span class="text-sm text-text-secondary font-semibold tabular-nums shrink-0">2 tbsp</span>
+            </label>
+          </li>
+          <li>
+            <label class="min-h-[44px] py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" class="peer w-5 h-5 rounded border-subtle bg-elevated text-primary focus:ring-primary focus:ring-offset-0">
+                <span class="text-base text-text-primary font-semibold peer-checked:line-through peer-checked:text-text-muted transition-colors duration-200">Garlic</span>
+              </span>
+              <span class="text-sm text-text-secondary font-semibold tabular-nums shrink-0">3 cloves</span>
+            </label>
+          </li>
+          <li>
+            <label class="min-h-[44px] py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" class="peer w-5 h-5 rounded border-subtle bg-elevated text-primary focus:ring-primary focus:ring-offset-0">
+                <span class="text-base text-text-primary font-semibold peer-checked:line-through peer-checked:text-text-muted transition-colors duration-200">Fresh Basil</span>
+              </span>
+              <span class="text-sm text-text-secondary font-semibold tabular-nums shrink-0">1/4 cup</span>
+            </label>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Step-by-Step Cooking Instructions -->
+      <section aria-labelledby="instructions-heading" class="flex flex-col gap-3">
+        <h3 id="instructions-heading" class="font-headline text-[18px] leading-6 font-bold text-text-primary">Instructions</h3>
+
+        <ol class="flex flex-col gap-3">
+          <li class="bg-surface border border-subtle rounded-card p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-headline font-bold text-sm flex items-center justify-center shrink-0 tabular-nums mt-0.5">1</span>
+            <p class="text-base leading-6 text-text-secondary text-pretty">
+              Pat the chicken breasts dry and season both sides generously with salt and cracked black pepper.
+            </p>
+          </li>
+
+          <li class="bg-surface border border-subtle rounded-card p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-headline font-bold text-sm flex items-center justify-center shrink-0 tabular-nums mt-0.5">2</span>
+            <p class="text-base leading-6 text-text-secondary text-pretty">
+              Warm olive oil in a large skillet over medium-high heat. Sear chicken for 5 to 6 minutes per side until golden and cooked through, then transfer to a plate.
+            </p>
+          </li>
+
+          <li class="bg-surface border border-subtle rounded-card p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-headline font-bold text-sm flex items-center justify-center shrink-0 tabular-nums mt-0.5">3</span>
+            <p class="text-base leading-6 text-text-secondary text-pretty">
+              Reduce heat to medium, add cherry tomatoes and minced garlic, and cook 4 minutes until tomatoes blister and release their juices.
+            </p>
+          </li>
+
+          <li class="bg-surface border border-subtle rounded-card p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-headline font-bold text-sm flex items-center justify-center shrink-0 tabular-nums mt-0.5">4</span>
+            <p class="text-base leading-6 text-text-secondary text-pretty">
+              Return chicken to the skillet, spoon the pan sauce over the top, scatter with torn fresh basil, and serve warm.
+            </p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <!-- Fixed 4-Tab Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation"
+         class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 bg-surface border-t border-subtle px-2 py-2">
+      <ul class="grid grid-cols-4 gap-1 items-center">
+        <li>
+          <a href="home.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="ingredient-input.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3v18"/>
+              <path d="M19 3v18"/>
+              <path d="M5 9h14"/>
+              <path d="M5 15h14"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Ingredients</span>
+          </a>
+        </li>
+        <li>
+          <a href="recipe-result.html"
+             aria-current="page"
+             class="min-w-[44px] min-h-[48px] rounded-chip bg-elevated text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Recipe</span>
+          </a>
+        </li>
+        <li>
+          <a href="saved-recipes.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Saved</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var isSaved = false;
+      var headerBtn = document.getElementById('header-save-btn');
+      var headerIcon = document.getElementById('header-save-icon');
+      var mainBtn = document.getElementById('main-save-btn');
+      var mainIcon = document.getElementById('main-save-icon');
+      var mainLabel = document.getElementById('main-save-label');
+
+      function renderSavedState() {
+        headerBtn.setAttribute('aria-pressed', String(isSaved));
+        mainBtn.setAttribute('aria-pressed', String(isSaved));
+
+        if (isSaved) {
+          headerBtn.classList.add('text-primary', 'border-primary');
+          headerIcon.setAttribute('fill', 'currentColor');
+          mainBtn.classList.remove('bg-primary', 'hover:bg-primary-hover', 'text-on-primary');
+          mainBtn.classList.add('bg-accent-success', 'text-on-primary');
+          mainIcon.setAttribute('fill', 'currentColor');
+          mainLabel.textContent = 'Saved to Recipes';
+        } else {
+          headerBtn.classList.remove('text-primary', 'border-primary');
+          headerIcon.setAttribute('fill', 'none');
+          mainBtn.classList.remove('bg-accent-success');
+          mainBtn.classList.add('bg-primary', 'hover:bg-primary-hover', 'text-on-primary');
+          mainIcon.setAttribute('fill', 'none');
+          mainLabel.textContent = 'Save Recipe';
+        }
+      }
+
+      function toggleSave() {
+        isSaved = !isSaved;
+        renderSavedState();
+      }
+
+      headerBtn.addEventListener('click', toggleSave);
+      mainBtn.addEventListener('click', toggleSave);
+    })();
+  </script>
+</body>
+</html>

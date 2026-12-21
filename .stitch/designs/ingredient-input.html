@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CookSmart — What's in your kitchen?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body text-base leading-6 antialiased min-h-screen flex justify-center">
+  <div class="w-full max-w-[390px] min-h-screen bg-canvas flex flex-col relative">
+    <!-- Centered Header with Back Button -->
+    <header class="px-4 pt-3 pb-3 flex items-center justify-between gap-2 border-b border-subtle bg-canvas shrink-0">
+      <a href="home.html"
+         aria-label="Back to Home"
+         class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-surface border border-subtle flex items-center justify-center text-text-primary hover:bg-elevated transition-colors duration-200 shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </a>
+      <div class="text-center min-w-0">
+        <h1 class="font-headline text-[20px] leading-6 font-bold text-text-primary">What's in your kitchen?</h1>
+        <p class="text-xs text-text-muted">Add what you have on hand</p>
+      </div>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 pb-24 flex flex-col gap-6">
+      <!-- Multi-line Ingredient Entry -->
+      <section aria-labelledby="entry-label" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <label id="entry-label" for="ingredient-textarea" class="font-headline text-base font-bold text-text-primary">
+            Add ingredients
+          </label>
+          <span class="text-xs text-text-muted">Comma or line separated</span>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-card p-3 flex flex-col gap-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors duration-200">
+          <textarea id="ingredient-textarea"
+                    rows="3"
+                    placeholder="e.g. Avocado, cheddar cheese, black beans..."
+                    class="w-full bg-transparent border-0 text-text-primary placeholder:text-text-muted text-base leading-6 focus:ring-0 p-0 resize-none"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-text-muted">Tap Add to turn text into chips</span>
+            <button type="button"
+                    id="add-ingredients-btn"
+                    class="min-w-[44px] min-h-[44px] px-4 rounded-chip bg-primary hover:bg-primary-hover text-on-primary font-headline font-bold text-sm flex items-center gap-1.5 transition-colors duration-200 shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Ingredient Chips -->
+      <section aria-labelledby="active-ingredients-heading" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="active-ingredients-heading" class="font-headline text-[18px] leading-6 font-bold text-text-primary">
+            Active Ingredients
+          </h2>
+          <span id="ingredient-count" class="px-2.5 py-0.5 rounded-full bg-elevated border border-subtle text-xs font-semibold text-primary tabular-nums">
+            4 added
+          </span>
+        </div>
+
+        <div id="active-chips-container" class="flex flex-wrap gap-2">
+          <div class="ingredient-chip min-h-[44px] pl-4 pr-1.5 rounded-full bg-elevated border border-subtle text-text-primary flex items-center gap-1.5 text-sm font-semibold">
+            <span>Chicken Breast</span>
+            <button type="button"
+                    aria-label="Remove Chicken Breast"
+                    class="remove-chip-btn min-w-[36px] min-h-[36px] w-9 h-9 rounded-full flex items-center justify-center text-text-muted hover:text-danger hover:bg-surface transition-colors duration-200">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/>
+                <path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="ingredient-chip min-h-[44px] pl-4 pr-1.5 rounded-full bg-elevated border border-subtle text-text-primary flex items-center gap-1.5 text-sm font-semibold">
+            <span>Cherry Tomatoes</span>
+            <button type="button"
+                    aria-label="Remove Cherry Tomatoes"
+                    class="remove-chip-btn min-w-[36px] min-h-[36px] w-9 h-9 rounded-full flex items-center justify-center text-text-muted hover:text-danger hover:bg-surface transition-colors duration-200">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/>
+                <path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="ingredient-chip min-h-[44px] pl-4 pr-1.5 rounded-full bg-elevated border border-subtle text-text-primary flex items-center gap-1.5 text-sm font-semibold">
+            <span>Fresh Basil</span>
+            <button type="button"
+                    aria-label="Remove Fresh Basil"
+                    class="remove-chip-btn min-w-[36px] min-h-[36px] w-9 h-9 rounded-full flex items-center justify-center text-text-muted hover:text-danger hover:bg-surface transition-colors duration-200">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/>
+                <path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="ingredient-chip min-h-[44px] pl-4 pr-1.5 rounded-full bg-elevated border border-subtle text-text-primary flex items-center gap-1.5 text-sm font-semibold">
+            <span>Olive Oil</span>
+            <button type="button"
+                    aria-label="Remove Olive Oil"
+                    class="remove-chip-btn min-w-[36px] min-h-[36px] w-9 h-9 rounded-full flex items-center justify-center text-text-muted hover:text-danger hover:bg-surface transition-colors duration-200">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/>
+                <path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick-add 2-Column Pantry Grid -->
+      <section aria-labelledby="pantry-heading" class="flex flex-col gap-3">
+        <div class="flex flex-col gap-0.5">
+          <h2 id="pantry-heading" class="font-headline text-[18px] leading-6 font-bold text-text-primary">
+            Quick Add Pantry
+          </h2>
+          <p class="text-sm text-text-secondary">Tap to add common staples</p>
+        </div>
+
+        <div id="pantry-staples-container" class="grid grid-cols-2 gap-2">
+          <button type="button"
+                  data-staple="Garlic"
+                  class="staple-chip min-h-[44px] px-4 rounded-chip bg-surface border border-subtle text-text-secondary hover:border-primary hover:text-text-primary flex items-center justify-between gap-2 text-sm font-semibold transition-colors duration-200">
+            <span>Garlic</span>
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-staple="Spinach"
+                  class="staple-chip min-h-[44px] px-4 rounded-chip bg-surface border border-subtle text-text-secondary hover:border-primary hover:text-text-primary flex items-center justify-between gap-2 text-sm font-semibold transition-colors duration-200">
+            <span>Spinach</span>
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-staple="Pasta"
+                  class="staple-chip min-h-[44px] px-4 rounded-chip bg-surface border border-subtle text-text-secondary hover:border-primary hover:text-text-primary flex items-center justify-between gap-2 text-sm font-semibold transition-colors duration-200">
+            <span>Pasta</span>
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-staple="Eggs"
+                  class="staple-chip min-h-[44px] px-4 rounded-chip bg-surface border border-subtle text-text-secondary hover:border-primary hover:text-text-primary flex items-center justify-between gap-2 text-sm font-semibold transition-colors duration-200">
+            <span>Eggs</span>
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-staple="Lemon"
+                  class="staple-chip min-h-[44px] px-4 rounded-chip bg-surface border border-subtle text-text-secondary hover:border-primary hover:text-text-primary flex items-center justify-between gap-2 text-sm font-semibold transition-colors duration-200">
+            <span>Lemon</span>
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-staple="Onion"
+                  class="staple-chip min-h-[44px] px-4 rounded-chip bg-surface border border-subtle text-text-secondary hover:border-primary hover:text-text-primary flex items-center justify-between gap-2 text-sm font-semibold transition-colors duration-200">
+            <span>Onion</span>
+            <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Generate Recipe Primary CTA -->
+      <div class="pt-2 mt-auto">
+        <a href="recipe-result.html"
+           class="min-h-[52px] w-full bg-primary hover:bg-primary-hover text-on-primary rounded-card px-5 py-3.5 flex items-center justify-center gap-2.5 font-headline font-bold text-base shadow-[0_0_24px_rgba(255,140,66,0.28)] transition-colors duration-200">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          </svg>
+          <span>Generate Recipe</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Fixed 4-Tab Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation"
+         class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 bg-surface border-t border-subtle px-2 py-2">
+      <ul class="grid grid-cols-4 gap-1 items-center">
+        <li>
+          <a href="home.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="ingredient-input.html"
+             aria-current="page"
+             class="min-w-[44px] min-h-[48px] rounded-chip bg-elevated text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3v18"/>
+              <path d="M19 3v18"/>
+              <path d="M5 9h14"/>
+              <path d="M5 15h14"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Ingredients</span>
+          </a>
+        </li>
+        <li>
+          <a href="recipe-result.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Recipe</span>
+          </a>
+        </li>
+        <li>
+          <a href="saved-recipes.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Saved</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var container = document.getElementById('active-chips-container');
+      var countEl = document.getElementById('ingredient-count');
+      var textarea = document.getElementById('ingredient-textarea');
+      var addBtn = document.getElementById('add-ingredients-btn');
+      var stapleBtns = document.querySelectorAll('.staple-chip');
+
+      function updateCount() {
+        var count = container.querySelectorAll('.ingredient-chip').length;
+        countEl.textContent = count + ' added';
+      }
+
+      function createChip(name) {
+        var chip = document.createElement('div');
+        chip.className = 'ingredient-chip min-h-[44px] pl-4 pr-1.5 rounded-full bg-elevated border border-subtle text-text-primary flex items-center gap-1.5 text-sm font-semibold';
+
+        var label = document.createElement('span');
+        label.textContent = name;
+
+        var removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.setAttribute('aria-label', 'Remove ' + name);
+        removeBtn.className = 'remove-chip-btn min-w-[36px] min-h-[36px] w-9 h-9 rounded-full flex items-center justify-center text-text-muted hover:text-danger hover:bg-surface transition-colors duration-200';
+        removeBtn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+        removeBtn.addEventListener('click', function () {
+          chip.remove();
+          updateCount();
+        });
+
+        chip.appendChild(label);
+        chip.appendChild(removeBtn);
+        return chip;
+      }
+
+      function addIngredient(raw) {
+        var name = raw.trim();
+        if (!name) return;
+        var existing = Array.from(container.querySelectorAll('.ingredient-chip span')).some(function (el) {
+          return el.textContent.toLowerCase() === name.toLowerCase();
+        });
+        if (!existing) {
+          container.appendChild(createChip(name));
+          updateCount();
+        }
+      }
+
+      container.querySelectorAll('.remove-chip-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.closest('.ingredient-chip').remove();
+          updateCount();
+        });
+      });
+
+      addBtn.addEventListener('click', function () {
+        var items = textarea.value.split(/[,\n]+/);
+        items.forEach(addIngredient);
+        textarea.value = '';
+      });
+
+      stapleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var staple = btn.getAttribute('data-staple');
+          addIngredient(staple);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

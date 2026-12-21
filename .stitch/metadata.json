@@ -1,0 +1,53 @@
+{
+  "name": "projects/6641710283523065307",
+  "projectId": "6641710283523065307",
+  "title": "CookSmart",
+  "visibility": "PRIVATE",
+  "createTime": "2026-12-21T15:06:35.182904Z",
+  "updateTime": "2026-12-21T15:12:52.836860Z",
+  "projectType": "DESIGN_V2",
+  "origin": "MCP",
+  "deviceType": "MOBILE",
+  "designTheme": {
+    "colorMode": "DARK",
+    "font": "VARELA_ROUND",
+    "customColor": "#FF8C42"
+  },
+  "screens": {
+    "home": {
+      "id": "node_1677848440366455893",
+      "sourceUri": "screens/home.html",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 884
+    },
+    "ingredient-input": {
+      "id": "node_16522400341361612565",
+      "sourceUri": "screens/ingredient-input.html",
+      "x": 490,
+      "y": 0,
+      "width": 390,
+      "height": 884
+    },
+    "recipe-result": {
+      "id": "node_14226433446735017216",
+      "sourceUri": "screens/recipe-result.html",
+      "x": 980,
+      "y": 0,
+      "width": 390,
+      "height": 884
+    },
+    "saved-recipes": {
+      "id": "node_16889421630626937020",
+      "sourceUri": "screens/saved-recipes.html",
+      "x": 1470,
+      "y": 0,
+      "width": 390,
+      "height": 884
+    }
+  },
+  "metadata": {
+    "userRole": "OWNER"
+  }
+}

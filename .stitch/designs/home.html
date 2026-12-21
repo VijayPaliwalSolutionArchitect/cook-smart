@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CookSmart — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body text-base leading-6 antialiased min-h-screen flex justify-center">
+  <div class="w-full max-w-[390px] min-h-screen bg-canvas flex flex-col relative">
+    <!-- Top Header -->
+    <header class="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-chip bg-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-6 h-6 text-on-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3c2.5 0 4.5 1.8 4.9 4.2A3.5 3.5 0 0 1 19.5 10.5c0 1.8-1.3 3.3-3 3.5V18a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-4c-1.7-.2-3-1.7-3-3.5A3.5 3.5 0 0 1 7.1 7.2C7.5 4.8 9.5 3 12 3z"/>
+            <path d="M9 14h6"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-sm font-bold tracking-wide text-primary block leading-tight">CookSmart</span>
+          <h1 class="font-headline text-[22px] leading-7 font-bold text-text-primary">Good evening</h1>
+        </div>
+      </div>
+
+      <a href="saved-recipes.html"
+         aria-label="Saved recipes"
+         class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip bg-surface border border-subtle flex items-center justify-center text-text-primary hover:bg-elevated transition-colors duration-200">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 pb-24 flex flex-col gap-6">
+      <!-- Search Bar + Cook With Ingredients CTA -->
+      <section aria-label="Search and quick action" class="flex flex-col gap-3">
+        <div class="flex items-center gap-2 min-h-[48px] bg-surface border border-subtle rounded-card pl-4 pr-1.5 focus-within:border-primary transition-colors duration-200">
+          <svg class="w-5 h-5 text-text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search"
+                 id="recipe-search"
+                 placeholder="Search recipes or ingredients..."
+                 aria-label="Search recipes or ingredients"
+                 class="w-full bg-transparent border-0 text-text-primary placeholder:text-text-muted text-base focus:ring-0 p-0 min-h-[44px]">
+          <button type="button"
+                  id="filter-btn"
+                  aria-label="Filter recipes"
+                  class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-chip flex items-center justify-center text-text-secondary hover:bg-elevated hover:text-text-primary transition-colors duration-200 shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"/>
+              <line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/>
+              <line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/>
+              <line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+          </button>
+        </div>
+
+        <a href="ingredient-input.html"
+           class="min-h-[48px] w-full bg-primary hover:bg-primary-hover text-on-primary rounded-card px-4 py-3 flex items-center justify-between gap-3 font-headline font-bold text-base transition-colors duration-200">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3v18"/>
+              <path d="M19 3v18"/>
+              <path d="M5 9h14"/>
+              <path d="M5 15h14"/>
+              <path d="M9 6v1"/>
+              <path d="M9 12v1"/>
+            </svg>
+            <span>Cook with your ingredients</span>
+          </span>
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </section>
+
+      <!-- Category Chips -->
+      <section aria-label="Food categories" class="flex flex-col gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4" role="tablist" aria-label="Recipe categories">
+          <button type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-category="Breakfast"
+                  class="category-chip min-h-[44px] px-4 rounded-chip bg-primary text-on-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            Breakfast
+          </button>
+          <button type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-category="Lunch"
+                  class="category-chip min-h-[44px] px-4 rounded-chip bg-elevated border border-subtle text-text-secondary hover:text-text-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            Lunch
+          </button>
+          <button type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-category="Dinner"
+                  class="category-chip min-h-[44px] px-4 rounded-chip bg-elevated border border-subtle text-text-secondary hover:text-text-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            Dinner
+          </button>
+          <button type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-category="Dessert"
+                  class="category-chip min-h-[44px] px-4 rounded-chip bg-elevated border border-subtle text-text-secondary hover:text-text-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            Dessert
+          </button>
+          <button type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-category="Vegan"
+                  class="category-chip min-h-[44px] px-4 rounded-chip bg-elevated border border-subtle text-text-secondary hover:text-text-primary font-semibold text-sm whitespace-nowrap shrink-0 transition-colors duration-200">
+            Vegan
+          </button>
+        </div>
+      </section>
+
+      <!-- Featured Recipes Carousel -->
+      <section aria-labelledby="featured-heading" class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="featured-heading" class="font-headline text-[20px] leading-7 font-bold text-text-primary">Featured Recipes</h2>
+          <a href="recipe-result.html" class="min-h-[44px] px-2 flex items-center text-sm font-semibold text-primary hover:text-primary-hover transition-colors duration-200">
+            Explore all
+          </a>
+        </div>
+
+        <div class="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4">
+          <!-- Featured Hero Card 1 -->
+          <a href="recipe-result.html"
+             class="snap-start shrink-0 w-[300px] h-[220px] relative bg-surface border border-subtle rounded-card overflow-hidden flex flex-col justify-end hover:border-primary transition-colors duration-200">
+            <img src="../images/featured_salmon_bowl.jpg"
+                 alt="Miso Glazed Salmon Bowl with avocado and sesame"
+                 class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/70 to-transparent" aria-hidden="true"></div>
+            <div class="relative z-10 p-4 flex flex-col gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-canvas/85 border border-subtle text-text-primary text-xs font-semibold flex items-center gap-1.5 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  25 min
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-canvas/85 border border-subtle text-text-primary text-xs font-semibold flex items-center gap-1 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  4.9
+                </span>
+              </div>
+              <div class="flex items-end justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="font-headline text-[18px] leading-6 font-bold text-text-primary text-balance">Miso Glazed Salmon Bowl</h3>
+                  <p class="text-xs text-text-secondary">Steamed rice, avocado, sesame</p>
+                </div>
+                <span class="shrink-0 px-3.5 py-2 rounded-full bg-primary text-on-primary font-headline font-bold text-xs whitespace-nowrap">
+                  Start Cooking
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Featured Hero Card 2 -->
+          <a href="recipe-result.html"
+             class="snap-start shrink-0 w-[300px] h-[220px] relative bg-surface border border-subtle rounded-card overflow-hidden flex flex-col justify-end hover:border-primary transition-colors duration-200">
+            <img src="../images/featured_shakshuka.jpg"
+                 alt="Smoky Garlic Shakshuka in a cast iron skillet"
+                 class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/70 to-transparent" aria-hidden="true"></div>
+            <div class="relative z-10 p-4 flex flex-col gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-canvas/85 border border-subtle text-text-primary text-xs font-semibold flex items-center gap-1.5 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  20 min
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-canvas/85 border border-subtle text-text-primary text-xs font-semibold flex items-center gap-1 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  4.8
+                </span>
+              </div>
+              <div class="flex items-end justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="font-headline text-[18px] leading-6 font-bold text-text-primary text-balance">Smoky Garlic Shakshuka</h3>
+                  <p class="text-xs text-text-secondary">Poached eggs, spiced tomato</p>
+                </div>
+                <span class="shrink-0 px-3.5 py-2 rounded-full bg-primary text-on-primary font-headline font-bold text-xs whitespace-nowrap">
+                  Start Cooking
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Featured Hero Card 3 -->
+          <a href="recipe-result.html"
+             class="snap-start shrink-0 w-[300px] h-[220px] relative bg-surface border border-subtle rounded-card overflow-hidden flex flex-col justify-end hover:border-primary transition-colors duration-200">
+            <img src="../images/featured_mushroom_risotto.jpg"
+                 alt="Wild Mushroom Risotto with thyme"
+                 class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/70 to-transparent" aria-hidden="true"></div>
+            <div class="relative z-10 p-4 flex flex-col gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-canvas/85 border border-subtle text-text-primary text-xs font-semibold flex items-center gap-1.5 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  35 min
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-canvas/85 border border-subtle text-text-primary text-xs font-semibold flex items-center gap-1 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  4.7
+                </span>
+              </div>
+              <div class="flex items-end justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="font-headline text-[18px] leading-6 font-bold text-text-primary text-balance">Wild Mushroom Risotto</h3>
+                  <p class="text-xs text-text-secondary">Arborio rice, thyme, parmesan</p>
+                </div>
+                <span class="shrink-0 px-3.5 py-2 rounded-full bg-primary text-on-primary font-headline font-bold text-xs whitespace-nowrap">
+                  Start Cooking
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Popular Tonight 2-Column Section -->
+      <section aria-labelledby="popular-heading" class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="popular-heading" class="font-headline text-[20px] leading-7 font-bold text-text-primary">Popular Tonight</h2>
+          <a href="recipe-result.html" class="min-h-[44px] px-2 flex items-center text-sm font-semibold text-primary hover:text-primary-hover transition-colors duration-200">
+            See all
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 items-stretch">
+          <!-- Compact Card 1 -->
+          <a href="recipe-result.html"
+             class="h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <div class="h-28 w-full bg-elevated overflow-hidden relative">
+              <img src="../images/popular_avocado_toast.jpg"
+                   alt="Crispy Egg and Avocado Toast"
+                   class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <h3 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Crispy Egg &amp; Avocado Toast</h3>
+              <div class="flex items-center justify-between gap-2 text-xs text-text-muted tabular-nums">
+                <span class="flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  12 min
+                </span>
+                <span class="flex items-center gap-1 text-text-secondary font-semibold">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  4.8
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Compact Card 2 -->
+          <a href="recipe-result.html"
+             class="h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <div class="h-28 w-full bg-elevated overflow-hidden relative">
+              <img src="../images/popular_thai_curry.jpg"
+                   alt="Green Coconut Curry"
+                   class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <h3 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Green Coconut Curry</h3>
+              <div class="flex items-center justify-between gap-2 text-xs text-text-muted tabular-nums">
+                <span class="flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  30 min
+                </span>
+                <span class="flex items-center gap-1 text-text-secondary font-semibold">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  4.9
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Compact Card 3 -->
+          <a href="recipe-result.html"
+             class="h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <div class="h-28 w-full bg-elevated overflow-hidden relative">
+              <img src="../images/popular_berry_oats.jpg"
+                   alt="Warm Spiced Berry Oats"
+                   class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <h3 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Warm Spiced Berry Oats</h3>
+              <div class="flex items-center justify-between gap-2 text-xs text-text-muted tabular-nums">
+                <span class="flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  10 min
+                </span>
+                <span class="flex items-center gap-1 text-text-secondary font-semibold">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  4.7
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Compact Card 4 -->
+          <a href="recipe-result.html"
+             class="h-full bg-surface border border-subtle rounded-card overflow-hidden flex flex-col hover:border-primary transition-colors duration-200">
+            <div class="h-28 w-full bg-elevated overflow-hidden relative">
+              <img src="../images/popular_chocolate_tart.jpg"
+                   alt="Dark Ganache Tart"
+                   class="w-full h-full object-cover">
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <h3 class="font-headline text-sm leading-5 font-semibold text-text-primary text-balance">Dark Ganache Tart</h3>
+              <div class="flex items-center justify-between gap-2 text-xs text-text-muted tabular-nums">
+                <span class="flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  25 min
+                </span>
+                <span class="flex items-center gap-1 text-text-secondary font-semibold">
+                  <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  4.9
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed 4-Tab Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation"
+         class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 bg-surface border-t border-subtle px-2 py-2">
+      <ul class="grid grid-cols-4 gap-1 items-center">
+        <li>
+          <a href="home.html"
+             aria-current="page"
+             class="min-w-[44px] min-h-[48px] rounded-chip bg-elevated text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="ingredient-input.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3v18"/>
+              <path d="M19 3v18"/>
+              <path d="M5 9h14"/>
+              <path d="M5 15h14"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Ingredients</span>
+          </a>
+        </li>
+        <li>
+          <a href="recipe-result.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Recipe</span>
+          </a>
+        </li>
+        <li>
+          <a href="saved-recipes.html"
+             class="min-w-[44px] min-h-[48px] rounded-chip text-text-muted hover:text-text-primary flex flex-col items-center justify-center gap-1 px-2 py-1.5 transition-colors duration-200">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="text-xs font-semibold leading-none">Saved</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.category-chip');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) {
+            c.setAttribute('aria-selected', 'false');
+            c.classList.remove('bg-primary', 'text-on-primary');
+            c.classList.add('bg-elevated', 'border', 'border-subtle', 'text-text-secondary');
+          });
+          chip.setAttribute('aria-selected', 'true');
+          chip.classList.remove('bg-elevated', 'border', 'border-subtle', 'text-text-secondary');
+          chip.classList.add('bg-primary', 'text-on-primary');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
