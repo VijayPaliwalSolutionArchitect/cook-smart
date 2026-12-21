@@ -1,0 +1,49 @@
+export interface GenerateRecipeRequest {
+  ingredients: string[];
+  dietaryPreference?: string;
+}
+
+export interface RecipeIngredient {
+  item: string;
+  quantity: string;
+}
+
+export interface RecipeResponse {
+  id: string;
+  name: string;
+  ingredients: RecipeIngredient[];
+  steps: string[];
+  cookingTimeMinutes: number;
+  servings: number;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  category?: string;
+  imageUri?: string;
+}
+
+export type GeminiRecipeErrorCode =
+  | 'EMPTY_INPUT'
+  | 'MISSING_API_KEY'
+  | 'TIMEOUT'
+  | 'RATE_LIMIT'
+  | 'SERVER_ERROR'
+  | 'MALFORMED_RESPONSE'
+  | 'NETWORK_ERROR';
+
+export class GeminiRecipeError extends Error {
+  public readonly code: GeminiRecipeErrorCode;
+  public readonly retryable: boolean;
+  public readonly status?: number;
+
+  constructor(
+    code: GeminiRecipeErrorCode,
+    message: string,
+    retryable: boolean,
+    status?: number,
+  ) {
+    super(message);
+    this.name = 'GeminiRecipeError';
+    this.code = code;
+    this.retryable = retryable;
+    this.status = status;
+  }
+}

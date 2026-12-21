@@ -1,0 +1,165 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useRecipeStore } from '@/store/recipe-store';
+import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme/tokens';
+
+export default function RecipeResultScreen() {
+  const router = useRouter();
+  const { activeRecipe, isSaved, toggleSave } = useRecipeStore();
+  const saved = isSaved(activeRecipe.id);
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+            style={styles.backButton}
+          >
+            <Text style={styles.backText}>Back</Text>
+          </Pressable>
+          <Text style={styles.topTitle}>Recipe Details</Text>
+        </View>
+
+        <Text style={styles.recipeTitle}>{activeRecipe.name}</Text>
+
+        <View style={styles.badgeRow}>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{activeRecipe.cookingTimeMinutes} mins</Text>
+            <Text style={styles.statLabel}>Cook Time</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>
+              {activeRecipe.servings} {activeRecipe.servings === 1 ? 'serving' : 'servings'}
+            </Text>
+            <Text style={styles.statLabel}>Portions</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{activeRecipe.difficulty}</Text>
+            <Text style={styles.statLabel}>Level</Text>
+          </View>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: saved }}
+          onPress={() => toggleSave(activeRecipe)}
+          style={[styles.saveBtn, saved && styles.saveBtnActive]}
+        >
+          <Text style={styles.saveBtnText}>
+            {saved ? 'Saved to Recipes' : 'Save Recipe'}
+          </Text>
+        </Pressable>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>
+            Ingredients ({activeRecipe.ingredients.length})
+          </Text>
+          {activeRecipe.ingredients.map((ing, idx) => (
+            <View key={`${ing.item}-${idx}`} style={styles.ingredientRow}>
+              <Text style={styles.ingredientItem}>{ing.item}</Text>
+              <Text style={styles.ingredientQty}>{ing.quantity}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.stepsSection}>
+          <Text style={styles.sectionTitle}>Instructions</Text>
+          {activeRecipe.steps.map((step, idx) => (
+            <View key={`step-${idx}`} style={styles.stepCard}>
+              <View style={styles.stepBadge}>
+                <Text style={styles.stepBadgeText}>{idx + 1}</Text>
+              </View>
+              <Text style={styles.stepText}>{step}</Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.canvas },
+  scrollContent: { padding: spacing.sm, gap: spacing.md, paddingBottom: spacing.xl },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  backButton: {
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radius.chip,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  backText: { ...typography.label, color: colors.textPrimary },
+  topTitle: { ...typography.h3, color: colors.textSecondary },
+  recipeTitle: { ...typography.h1, color: colors.textPrimary },
+  badgeRow: { flexDirection: 'row', gap: spacing.xs },
+  statCard: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSubtle,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.xs,
+    alignItems: 'center',
+  },
+  statValue: { ...typography.label, color: colors.primary, fontWeight: '700' },
+  statLabel: { ...typography.label, color: colors.textMuted, fontSize: 12 },
+  saveBtn: {
+    minHeight: 48,
+    borderRadius: radius.card,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  saveBtnActive: { backgroundColor: colors.accentSuccess },
+  saveBtnText: { ...typography.h3, color: colors.onPrimary, fontWeight: '700' },
+  card: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSubtle,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.sm,
+    gap: spacing.xs,
+  },
+  sectionTitle: { ...typography.h2, color: colors.textPrimary },
+  ingredientRow: {
+    minHeight: MIN_TOUCH_TARGET,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+    paddingVertical: 6,
+  },
+  ingredientItem: { ...typography.body, color: colors.textPrimary, flex: 1 },
+  ingredientQty: { ...typography.label, color: colors.textSecondary },
+  stepsSection: { gap: spacing.xs },
+  stepCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSubtle,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+  },
+  stepBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  stepBadgeText: { ...typography.label, color: colors.onPrimary, fontWeight: '700' },
+  stepText: { ...typography.body, color: colors.textSecondary, flex: 1 },
+});
