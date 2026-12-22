@@ -2,6 +2,9 @@
 
 Welcome to the **CookSmart** documentation suite. This folder contains both the full-scale **Product & Technical Blueprint** and the **Lean Local-First MVP** (`LightScope/`) designed for rapid React Native + Expo development.
 
+## 0. Start Here — Moving Forward & Tech Playbook
+- [Moving Forward Guide, DB Roadmap & Tech Playbook](./MOVING_FORWARD.md) — audit of what's built, step-by-step SQLite database roadmap, and beginner-friendly guide to every tool in our stack.
+
 ## 1. Product & Planning Documents
 - [Product Requirements Document (PRD)](./product/PRD.md)
 - [Features & Functions Scope Matrix](./product/FEATURES_SCOPE_MATRIX.md)
