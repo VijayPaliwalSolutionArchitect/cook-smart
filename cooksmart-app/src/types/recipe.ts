@@ -3,6 +3,18 @@ export interface GenerateRecipeRequest {
   dietaryPreference?: string;
 }
 
+export interface SidecarRequest {
+  recipe: RecipeResponse;
+  question: string;
+}
+
+export interface SidecarResponse {
+  /** Conversational culinary guidance from Chef AI. */
+  answer: string;
+  /** Optional modified recipe (e.g., scaled servings or swapped ingredient) the user can apply. */
+  updatedRecipe?: RecipeResponse;
+}
+
 export interface RecipeIngredient {
   item: string;
   quantity: string;

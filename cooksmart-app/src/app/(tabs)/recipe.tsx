@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { AiCookingSidecar } from '@/components/ai-cooking-sidecar';
 import { useRecipeStore } from '@/store/recipe-store';
 import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme/tokens';
 
 export default function RecipeResultScreen() {
   const router = useRouter();
-  const { activeRecipe, isSaved, toggleSave } = useRecipeStore();
+  const { activeRecipe, setActiveRecipe, isSaved, toggleSave } = useRecipeStore();
+  const [sidecarOpen, setSidecarOpen] = useState(false);
 
   if (!activeRecipe) {
     return (
@@ -75,6 +78,27 @@ export default function RecipeResultScreen() {
           </Text>
         </Pressable>
 
+        {/* Sprint 1: Hands-Free Cook Mode + Interactive AI Cooking Sidecar */}
+        <View style={styles.actionRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Start Hands-Free Cook Mode"
+            onPress={() => router.push('/cook-mode')}
+            style={styles.cookModeBtn}
+          >
+            <Text style={styles.cookModeText}>Start Cook Mode</Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ask Chef AI Sidecar"
+            onPress={() => setSidecarOpen(true)}
+            style={styles.sidecarBtn}
+          >
+            <Text style={styles.sidecarText}>Ask Chef AI</Text>
+          </Pressable>
+        </View>
+
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>
             Ingredients ({activeRecipe.ingredients.length})
@@ -99,6 +123,13 @@ export default function RecipeResultScreen() {
           ))}
         </View>
       </ScrollView>
+
+      <AiCookingSidecar
+        visible={sidecarOpen}
+        recipe={activeRecipe}
+        onClose={() => setSidecarOpen(false)}
+        onApplyRecipe={(updated) => setActiveRecipe(updated)}
+      />
     </SafeAreaView>
   );
 }
@@ -143,6 +174,29 @@ const styles = StyleSheet.create({
   },
   saveBtnActive: { backgroundColor: colors.accentSuccess },
   saveBtnText: { ...typography.h3, color: colors.onPrimary, fontWeight: '700' },
+  actionRow: { flexDirection: 'row', gap: spacing.xs },
+  cookModeBtn: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radius.card,
+    backgroundColor: colors.elevated,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cookModeText: { ...typography.label, color: colors.primary, fontWeight: '700' },
+  sidecarBtn: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radius.card,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sidecarText: { ...typography.label, color: colors.textPrimary, fontWeight: '700' },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.borderSubtle,

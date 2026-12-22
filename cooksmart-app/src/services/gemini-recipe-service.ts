@@ -3,6 +3,8 @@ import {
   GenerateRecipeRequest,
   RecipeIngredient,
   RecipeResponse,
+  SidecarRequest,
+  SidecarResponse,
 } from '@/types/recipe';
 
 const GEMINI_MODEL = 'gemini-2.5-flash';
@@ -219,6 +221,212 @@ export async function generateRecipeFromIngredients(
     throw new GeminiRecipeError(
       'NETWORK_ERROR',
       'Could not reach Gemini API. Check your internet connection and tap Retry.',
+      true,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Safely parses the AI Cooking Sidecar JSON response.
+ * Validates `answer` and optionally validates `updatedRecipe` if provided.
+ */
+export function parseSidecarResponse(
+  rawText: string,
+  baseRecipe: RecipeResponse,
+): SidecarResponse {
+  if (!rawText || typeof rawText !== 'string') {
+    throw new GeminiRecipeError(
+      'MALFORMED_RESPONSE',
+      'Chef AI returned an empty response. Tap Retry.',
+      true,
+    );
+  }
+
+  const cleaned = rawText
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    throw new GeminiRecipeError(
+      'MALFORMED_RESPONSE',
+      'Could not parse Chef AI response. Tap Retry.',
+      true,
+    );
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new GeminiRecipeError('MALFORMED_RESPONSE', 'Unexpected Chef AI response.', true);
+  }
+
+  const obj = parsed as Record<string, unknown>;
+  const answer = typeof obj.answer === 'string' ? obj.answer.trim() : '';
+  if (!answer) {
+    throw new GeminiRecipeError(
+      'MALFORMED_RESPONSE',
+      'Chef AI did not include an answer. Tap Retry.',
+      true,
+    );
+  }
+
+  let updatedRecipe: RecipeResponse | undefined;
+  if (obj.updatedRecipe && typeof obj.updatedRecipe === 'object') {
+    try {
+      const candidate = parseRecipeResponse(JSON.stringify(obj.updatedRecipe));
+      updatedRecipe = {
+        ...candidate,
+        id: baseRecipe.id,
+        category: baseRecipe.category,
+        imageUri: baseRecipe.imageUri,
+      };
+    } catch {
+      // If optional updatedRecipe is partial/invalid, still return the valid text answer
+      updatedRecipe = undefined;
+    }
+  }
+
+  return { answer, updatedRecipe };
+}
+
+/**
+ * Interactive AI Cooking Sidecar ("Ask Chef AI"):
+ * Answers ingredient-swap, serving-scale, or dietary adaptation questions
+ * in the context of the currently open recipe.
+ */
+export async function askCookingSidecar(
+  request: SidecarRequest,
+  timeoutMs: number = DEFAULT_TIMEOUT_MS,
+): Promise<SidecarResponse> {
+  const cleanQuestion = request.question.trim();
+  if (!cleanQuestion) {
+    throw new GeminiRecipeError(
+      'EMPTY_INPUT',
+      'Ask a question (e.g., "Swap chicken for tofu" or "Scale to 4 servings").',
+      false,
+    );
+  }
+
+  const apiKey = getGeminiApiKey();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const prompt = [
+    'You are Chef AI, a concise, helpful culinary sidecar inside the CookSmart app.',
+    `Current Recipe: ${JSON.stringify({
+      name: request.recipe.name,
+      cookingTimeMinutes: request.recipe.cookingTimeMinutes,
+      servings: request.recipe.servings,
+      difficulty: request.recipe.difficulty,
+      ingredients: request.recipe.ingredients,
+      steps: request.recipe.steps,
+    })}`,
+    `User Question: "${cleanQuestion}"`,
+    'Answer clearly in 1-3 sentences. If the user asks to swap an ingredient, scale servings, or adapt diet, also return the full modified recipe in `updatedRecipe`. Otherwise omit `updatedRecipe`.',
+  ].join('\n');
+
+  try {
+    const response = await fetch(GEMINI_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.6,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            required: ['answer'],
+            properties: {
+              answer: { type: 'STRING' },
+              updatedRecipe: {
+                type: 'OBJECT',
+                required: [
+                  'name',
+                  'ingredients',
+                  'steps',
+                  'cookingTimeMinutes',
+                  'servings',
+                  'difficulty',
+                ],
+                properties: {
+                  name: { type: 'STRING' },
+                  cookingTimeMinutes: { type: 'INTEGER' },
+                  servings: { type: 'INTEGER' },
+                  difficulty: { type: 'STRING', enum: ['Easy', 'Medium', 'Hard'] },
+                  ingredients: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      required: ['item', 'quantity'],
+                      properties: {
+                        item: { type: 'STRING' },
+                        quantity: { type: 'STRING' },
+                      },
+                    },
+                  },
+                  steps: { type: 'ARRAY', items: { type: 'STRING' } },
+                },
+              },
+            },
+          },
+        },
+      }),
+    });
+
+    if (response.status === 429) {
+      throw new GeminiRecipeError(
+        'RATE_LIMIT',
+        'Chef AI is busy right now (429). Please wait a moment and tap Retry.',
+        true,
+        429,
+      );
+    }
+    if (response.status >= 500) {
+      throw new GeminiRecipeError(
+        'SERVER_ERROR',
+        `Chef AI is temporarily unavailable (${response.status}). Please tap Retry.`,
+        true,
+        response.status,
+      );
+    }
+    if (!response.ok) {
+      throw new GeminiRecipeError(
+        'NETWORK_ERROR',
+        `Chef AI request failed (${response.status}). Check your API key and retry.`,
+        true,
+        response.status,
+      );
+    }
+
+    const json = (await response.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+    return parseSidecarResponse(rawText, request.recipe);
+  } catch (err) {
+    if (err instanceof GeminiRecipeError) {
+      throw err;
+    }
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new GeminiRecipeError(
+        'TIMEOUT',
+        'Chef AI timed out. Check your connection and tap Retry.',
+        true,
+      );
+    }
+    throw new GeminiRecipeError(
+      'NETWORK_ERROR',
+      'Could not reach Chef AI. Check your internet connection and tap Retry.',
       true,
     );
   } finally {
