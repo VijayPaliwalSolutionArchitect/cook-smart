@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import {
+  ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,25 +11,27 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { DEFAULT_RECIPES, useRecipeStore } from '@/store/recipe-store';
+import { useAuth } from '@/store/auth-store';
+import { useRecipeStore } from '@/store/recipe-store';
 import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme/tokens';
 
-const CATEGORIES = ['Breakfast', 'Lunch', 'Dinner', 'Dessert', 'Vegan'] as const;
+const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Dessert', 'Vegan'] as const;
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { setActiveRecipe } = useRecipeStore();
+  const { user, isAdmin } = useAuth();
+  const { isHydrated, savedRecipes, cmsBanners, setActiveRecipe } = useRecipeStore();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('Dinner');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
-  const filteredRecipes = DEFAULT_RECIPES.filter((recipe) => {
+  const heroBanner = cmsBanners[0];
+
+  const filteredRecipes = savedRecipes.filter((recipe) => {
     const matchesSearch =
       !searchQuery.trim() ||
       recipe.name.toLowerCase().includes(searchQuery.trim().toLowerCase());
     const matchesCategory =
-      !selectedCategory ||
-      selectedCategory === 'Dinner' ||
-      recipe.category === selectedCategory;
+      selectedCategory === 'All' || recipe.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -40,17 +44,56 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.brandLabel}>CookSmart</Text>
-            <Text style={styles.title}>Good evening</Text>
+            <Text style={styles.title}>
+              {user ? `Hi, ${user.displayName}` : 'Good evening'}
+            </Text>
           </View>
+          <View style={styles.headerActions}>
+            {isAdmin && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Open Admin CMS Portal"
+                onPress={() => router.push('/admin')}
+                style={styles.adminBadge}
+              >
+                <Text style={styles.adminBadgeText}>Admin</Text>
+              </Pressable>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={user ? 'Account' : 'Sign In'}
+              onPress={() => router.push('/(auth)/login')}
+              style={styles.iconButton}
+            >
+              <Text style={styles.iconText}>{user ? 'Account' : 'Sign In'}</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {heroBanner && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Open Saved Recipes"
-            onPress={() => router.push('/(tabs)/saved')}
-            style={styles.iconButton}
+            onPress={() => router.push('/(tabs)/ingredients')}
+            style={styles.heroCard}
           >
-            <Text style={styles.iconText}>Saved</Text>
+            {Boolean(heroBanner.image_url) && (
+              <Image
+                source={{ uri: heroBanner.image_url }}
+                style={styles.heroImage}
+                resizeMode="cover"
+              />
+            )}
+            <View style={styles.heroOverlay}>
+              <Text style={styles.heroTitle}>{heroBanner.title}</Text>
+              {Boolean(heroBanner.subtitle) && (
+                <Text style={styles.heroSubtitle}>{heroBanner.subtitle}</Text>
+              )}
+              <View style={styles.heroPill}>
+                <Text style={styles.heroPillText}>{heroBanner.cta_label}</Text>
+              </View>
+            </View>
           </Pressable>
-        </View>
+        )}
 
         <View style={styles.searchContainer}>
           <TextInput
@@ -62,15 +105,6 @@ export default function HomeScreen() {
             style={styles.searchInput}
           />
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Cook with your ingredients"
-          onPress={() => router.push('/(tabs)/ingredients')}
-          style={styles.primaryCta}
-        >
-          <Text style={styles.primaryCtaText}>Cook with your ingredients</Text>
-        </Pressable>
 
         <ScrollView
           horizontal
@@ -99,37 +133,47 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Featured Recipes</Text>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.carouselRow}
-        >
-          {filteredRecipes.map((recipe) => (
-            <Pressable
-              key={recipe.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Open ${recipe.name}`}
-              onPress={() => {
-                setActiveRecipe(recipe);
-                router.push('/(tabs)/recipe');
-              }}
-              style={styles.featuredCard}
-            >
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{recipe.cookingTimeMinutes} mins</Text>
-              </View>
-              <Text style={styles.cardTitle} numberOfLines={2}>
-                {recipe.name}
-              </Text>
-              <Text style={styles.cardMeta}>
-                {recipe.servings} servings · {recipe.difficulty}
-              </Text>
-              <View style={styles.cardPill}>
-                <Text style={styles.cardPillText}>Start Cooking</Text>
-              </View>
-            </Pressable>
-          ))}
-        </ScrollView>
+        {!isHydrated ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : filteredRecipes.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyText}>
+              No recipes match "{searchQuery || selectedCategory}". Try clearing filters or generate a new AI recipe!
+            </Text>
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carouselRow}
+          >
+            {filteredRecipes.map((recipe) => (
+              <Pressable
+                key={recipe.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${recipe.name}`}
+                onPress={() => {
+                  setActiveRecipe(recipe);
+                  router.push('/(tabs)/recipe');
+                }}
+                style={styles.featuredCard}
+              >
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{recipe.cookingTimeMinutes} mins</Text>
+                </View>
+                <Text style={styles.cardTitle} numberOfLines={2}>
+                  {recipe.name}
+                </Text>
+                <Text style={styles.cardMeta}>
+                  {recipe.servings} servings · {recipe.difficulty}
+                </Text>
+                <View style={styles.cardPill}>
+                  <Text style={styles.cardPillText}>Start Cooking</Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -141,6 +185,15 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brandLabel: { ...typography.label, color: colors.primary },
   title: { ...typography.h1, color: colors.textPrimary },
+  headerActions: { flexDirection: 'row', gap: spacing.xs, alignItems: 'center' },
+  adminBadge: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.chip,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+  },
+  adminBadgeText: { ...typography.label, color: colors.onPrimary, fontWeight: '700' },
   iconButton: {
     minWidth: MIN_TOUCH_TARGET,
     minHeight: MIN_TOUCH_TARGET,
@@ -153,6 +206,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconText: { ...typography.label, color: colors.textPrimary },
+  heroCard: {
+    borderRadius: radius.card,
+    overflow: 'hidden',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    minHeight: 168,
+  },
+  heroImage: { ...StyleSheet.absoluteFillObject, opacity: 0.45 },
+  heroOverlay: { padding: spacing.sm, gap: spacing.xs, justifyContent: 'flex-end', flex: 1 },
+  heroTitle: { ...typography.h2, color: colors.textPrimary },
+  heroSubtitle: { ...typography.label, color: colors.textSecondary },
+  heroPill: {
+    alignSelf: 'flex-start',
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.chip,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    marginTop: spacing.xs,
+  },
+  heroPillText: { ...typography.label, color: colors.onPrimary, fontWeight: '700' },
   searchContainer: {
     backgroundColor: colors.surface,
     borderColor: colors.borderSubtle,
@@ -163,15 +238,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   searchInput: { ...typography.body, color: colors.textPrimary, minHeight: MIN_TOUCH_TARGET },
-  primaryCta: {
-    minHeight: 52,
-    borderRadius: radius.card,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-  },
-  primaryCtaText: { ...typography.h3, color: colors.onPrimary, fontWeight: '700' },
   chipRow: { gap: spacing.xs },
   chip: {
     minHeight: MIN_TOUCH_TARGET,
@@ -188,6 +254,8 @@ const styles = StyleSheet.create({
   chipTextActive: { color: colors.onPrimary, fontWeight: '700' },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { ...typography.h2, color: colors.textPrimary },
+  emptyCard: { backgroundColor: colors.surface, borderRadius: radius.card, padding: spacing.sm },
+  emptyText: { ...typography.body, color: colors.textMuted },
   carouselRow: { gap: spacing.sm },
   featuredCard: {
     width: 260,

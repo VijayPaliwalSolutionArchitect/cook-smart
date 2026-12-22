@@ -7,6 +7,27 @@ import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme/t
 export default function RecipeResultScreen() {
   const router = useRouter();
   const { activeRecipe, isSaved, toggleSave } = useRecipeStore();
+
+  if (!activeRecipe) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <View style={styles.emptyWrap}>
+          <Text style={styles.recipeTitle}>No Recipe Selected</Text>
+          <Text style={styles.topTitle}>
+            Generate a recipe from your ingredients or pick one from Home.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.replace('/(tabs)/ingredients')}
+            style={styles.saveBtn}
+          >
+            <Text style={styles.saveBtnText}>Go to Ingredients</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   const saved = isSaved(activeRecipe.id);
 
   return (
@@ -84,6 +105,7 @@ export default function RecipeResultScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
+  emptyWrap: { flex: 1, padding: spacing.md, justifyContent: 'center', gap: spacing.sm },
   scrollContent: { padding: spacing.sm, gap: spacing.md, paddingBottom: spacing.xl },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   backButton: {

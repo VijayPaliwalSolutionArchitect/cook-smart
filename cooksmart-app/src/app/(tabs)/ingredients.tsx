@@ -19,34 +19,27 @@ const PANTRY_STAPLES = ['Garlic', 'Spinach', 'Pasta', 'Eggs', 'Lemon', 'Onion'];
 
 export default function IngredientInputScreen() {
   const router = useRouter();
-  const { setActiveRecipe } = useRecipeStore();
+  const {
+    pantryIngredients,
+    addPantryIngredient,
+    removePantryIngredient,
+    setActiveRecipe,
+  } = useRecipeStore();
   const [inputText, setInputText] = useState('');
-  const [ingredients, setIngredients] = useState<string[]>([
-    'Chicken Breast',
-    'Cherry Tomatoes',
-    'Olive Oil',
-  ]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isRetryable, setIsRetryable] = useState(false);
 
-  const addIngredient = (raw: string) => {
-    const clean = raw.trim();
-    if (!clean) return;
+  const handleAddFromInput = async () => {
+    const parts = inputText
+      .split(/[,\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
     setErrorMessage(null);
-    setIngredients((prev) =>
-      prev.some((item) => item.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean],
-    );
-  };
-
-  const handleAddFromInput = () => {
-    const parts = inputText.split(/[,\n]+/);
-    parts.forEach(addIngredient);
+    for (const part of parts) {
+      await addPantryIngredient(part);
+    }
     setInputText('');
-  };
-
-  const removeIngredient = (target: string) => {
-    setIngredients((prev) => prev.filter((item) => item !== target));
   };
 
   const handleGenerate = async () => {
@@ -57,12 +50,12 @@ export default function IngredientInputScreen() {
       .split(/[,\n]+/)
       .map((s) => s.trim())
       .filter(Boolean);
-    const combined = Array.from(new Set([...ingredients, ...pendingParts]));
-    if (pendingParts.length > 0) {
-      setIngredients(combined);
-      setInputText('');
+    for (const part of pendingParts) {
+      await addPantryIngredient(part);
     }
+    if (pendingParts.length > 0) setInputText('');
 
+    const combined = Array.from(new Set([...pantryIngredients, ...pendingParts]));
     if (combined.length === 0) {
       setErrorMessage('Please add at least one ingredient before generating a recipe.');
       return;
@@ -121,19 +114,21 @@ export default function IngredientInputScreen() {
             onPress={handleAddFromInput}
             style={styles.addBtn}
           >
-            <Text style={styles.addBtnText}>Add</Text>
+            <Text style={styles.addBtnText}>Add to Pantry</Text>
           </Pressable>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Active Ingredients ({ingredients.length})</Text>
+          <Text style={styles.sectionTitle}>
+            Active Pantry ({pantryIngredients.length})
+          </Text>
           <View style={styles.chipWrap}>
-            {ingredients.map((item) => (
+            {pantryIngredients.map((item) => (
               <Pressable
                 key={item}
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${item}`}
-                onPress={() => removeIngredient(item)}
+                onPress={() => removePantryIngredient(item)}
                 style={styles.activeChip}
               >
                 <Text style={styles.activeChipText}>{item} ×</Text>
@@ -150,7 +145,10 @@ export default function IngredientInputScreen() {
                 key={staple}
                 accessibilityRole="button"
                 accessibilityLabel={`Add ${staple}`}
-                onPress={() => addIngredient(staple)}
+                onPress={() => {
+                  setErrorMessage(null);
+                  addPantryIngredient(staple);
+                }}
                 style={styles.stapleChip}
               >
                 <Text style={styles.stapleChipText}>+ {staple}</Text>
