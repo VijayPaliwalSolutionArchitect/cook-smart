@@ -19,7 +19,7 @@ WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login, loginWithGoogleToken } = useAuth();
+  const { login, loginWithGoogleToken, loginWithGoogleDemo } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -61,6 +61,29 @@ export default function LoginScreen() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGooglePress = async () => {
+    setError(null);
+    if (googleConfigured && request) {
+      await promptAsync();
+      return;
+    }
+    if (__DEV__) {
+      setIsLoading(true);
+      try {
+        const user = await loginWithGoogleDemo();
+        router.replace(user.role === 'admin' ? '/admin' : '/(tabs)');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Google demo login failed.');
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+    setError(
+      'Google Login is not configured yet. Add EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID (and iOS/Android IDs) to .env.',
+    );
   };
 
   return (
@@ -134,14 +157,20 @@ export default function LoginScreen() {
 
           <Pressable
             accessibilityRole="button"
-            disabled={!request || !googleConfigured || isLoading}
-            onPress={() => promptAsync()}
-            style={[styles.googleBtn, !googleConfigured && styles.disabledBtn]}
+            accessibilityLabel="Login with Google"
+            disabled={isLoading}
+            onPress={handleGooglePress}
+            style={styles.googleBtn}
           >
+            <View style={styles.googleBadge}>
+              <Text style={styles.googleBadgeText}>G</Text>
+            </View>
             <Text style={styles.googleBtnText}>
               {googleConfigured
-                ? 'Continue with Google'
-                : 'Continue with Google (set EXPO_PUBLIC_GOOGLE_*_CLIENT_ID)'}
+                ? 'Login with Google'
+                : __DEV__
+                  ? 'Login with Google (Dev Demo)'
+                  : 'Login with Google'}
             </Text>
           </Pressable>
         </View>
@@ -222,12 +251,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.elevated,
     borderColor: colors.borderSubtle,
     borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.xs,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.sm,
   },
-  googleBtnText: { ...typography.label, color: colors.textPrimary },
-  disabledBtn: { opacity: 0.6 },
+  googleBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.textPrimary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  googleBadgeText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.canvas,
+  },
+  googleBtnText: { ...typography.label, color: colors.textPrimary, fontWeight: '700' },
   footerLink: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', alignItems: 'center' },
   footerText: { ...typography.body, color: colors.textSecondary },
   footerAccent: { color: colors.primary, fontWeight: '700' },

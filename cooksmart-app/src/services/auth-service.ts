@@ -110,6 +110,33 @@ export const authService = {
     return toAuthUser(user);
   },
 
+  /**
+   * Local development helper when Google OAuth Client IDs are not yet configured in `.env`.
+   * Only intended for `__DEV__` testing of the Google Login flow.
+   */
+  async signInWithGoogleDemo(email: string = 'chef.google@cooksmart.dev', displayName: string = 'Google Chef'): Promise<AuthUser> {
+    const cleanEmail = email.trim().toLowerCase();
+    let user = await userRepo.findByEmail(cleanEmail);
+    if (!user) {
+      const id = `google-demo-${Date.now()}`;
+      await userRepo.create({
+        id,
+        email: cleanEmail,
+        display_name: displayName,
+        role: 'user',
+        auth_provider: 'google',
+        password_hash: '',
+        password_salt: '',
+      });
+      user = await userRepo.findByEmail(cleanEmail);
+    }
+    if (!user || user.is_active !== 1) {
+      throw new Error('This account is inactive.');
+    }
+    await saveSessionEmail(user.email);
+    return toAuthUser(user);
+  },
+
   async register(params: {
     email: string;
     password: string;
@@ -191,6 +218,33 @@ export const authService = {
       throw new Error('This account is inactive.');
     }
 
+    await saveSessionEmail(user.email);
+    return toAuthUser(user);
+  },
+
+  /**
+   * Local development helper when Google OAuth Client IDs are not yet configured in `.env`.
+   * Only intended for `__DEV__` testing of the Google Login flow.
+   */
+  async signInWithGoogleDemo(email: string = 'chef.google@cooksmart.dev', displayName: string = 'Google Chef'): Promise<AuthUser> {
+    const cleanEmail = email.trim().toLowerCase();
+    let user = await userRepo.findByEmail(cleanEmail);
+    if (!user) {
+      const id = `google-demo-${Date.now()}`;
+      await userRepo.create({
+        id,
+        email: cleanEmail,
+        display_name: displayName,
+        role: 'user',
+        auth_provider: 'google',
+        password_hash: '',
+        password_salt: '',
+      });
+      user = await userRepo.findByEmail(cleanEmail);
+    }
+    if (!user || user.is_active !== 1) {
+      throw new Error('This account is inactive.');
+    }
     await saveSessionEmail(user.email);
     return toAuthUser(user);
   },

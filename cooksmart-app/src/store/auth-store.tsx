@@ -19,6 +19,7 @@ interface AuthContextValue {
     role?: 'user' | 'admin';
   }) => Promise<AuthUser>;
   loginWithGoogleToken: (accessToken: string) => Promise<AuthUser>;
+  loginWithGoogleDemo: () => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 
@@ -66,6 +67,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return authed;
   };
 
+  const loginWithGoogleDemo = async () => {
+    const authed = await authService.signInWithGoogleDemo();
+    setUser(authed);
+    return authed;
+  };
+
   const logout = async () => {
     await authService.logout();
     setUser(null);
@@ -81,6 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         loginWithGoogleToken,
+        loginWithGoogleDemo,
         logout,
       }}
     >
