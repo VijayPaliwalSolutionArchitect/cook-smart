@@ -4,6 +4,8 @@ Welcome to the **CookSmart** documentation suite. This folder contains both the 
 
 ## 0. Start Here — Moving Forward & Tech Playbook
 - [Moving Forward Guide, DB Roadmap & Tech Playbook](./MOVING_FORWARD.md) — audit of what's built, step-by-step SQLite database roadmap, and beginner-friendly guide to every tool in our stack.
+- [Implementation Report](./IMPLEMENTATION_REPORT.md) — summary of SQLite DB, Auth/Google Login, and `/admin` CMS Portal.
+- [Client Demo Enhancement Roadmap](./CLIENT_DEMO_ENHANCEMENTS.md) — prioritized **AI-Sidecar**, Cook Mode, and SaaS upgrades for client presentations.
 
 ## 1. Product & Planning Documents
 - [Product Requirements Document (PRD)](./product/PRD.md)
