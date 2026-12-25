@@ -2,6 +2,7 @@ import {
   GeminiRecipeError,
   GenerateRecipeRequest,
   RecipeIngredient,
+  RecipeNutrition,
   RecipeResponse,
   SidecarRequest,
   SidecarResponse,
@@ -96,6 +97,32 @@ export function parseRecipeResponse(rawText: string): RecipeResponse {
   const difficulty: RecipeResponse['difficulty'] =
     difficultyRaw === 'Medium' || difficultyRaw === 'Hard' ? difficultyRaw : 'Easy';
 
+  let nutrition: RecipeNutrition | undefined;
+  if (obj.nutrition && typeof obj.nutrition === 'object') {
+    const n = obj.nutrition as Record<string, unknown>;
+    const calories = Number(n.calories);
+    const proteinGrams = Number(n.proteinGrams);
+    const carbsGrams = Number(n.carbsGrams);
+    const fatGrams = Number(n.fatGrams);
+    if (
+      Number.isFinite(calories) &&
+      calories > 0 &&
+      Number.isFinite(proteinGrams) &&
+      proteinGrams >= 0 &&
+      Number.isFinite(carbsGrams) &&
+      carbsGrams >= 0 &&
+      Number.isFinite(fatGrams) &&
+      fatGrams >= 0
+    ) {
+      nutrition = {
+        calories: Math.round(calories),
+        proteinGrams: Math.round(proteinGrams),
+        carbsGrams: Math.round(carbsGrams),
+        fatGrams: Math.round(fatGrams),
+      };
+    }
+  }
+
   return {
     id: `ai-${Date.now()}`,
     name,
@@ -104,6 +131,7 @@ export function parseRecipeResponse(rawText: string): RecipeResponse {
     cookingTimeMinutes: Math.round(cookingTimeMinutes),
     servings: Math.round(servings),
     difficulty,
+    nutrition,
   };
 }
 
@@ -169,6 +197,16 @@ export async function generateRecipeFromIngredients(
                 },
               },
               steps: { type: 'ARRAY', items: { type: 'STRING' } },
+              nutrition: {
+                type: 'OBJECT',
+                required: ['calories', 'proteinGrams', 'carbsGrams', 'fatGrams'],
+                properties: {
+                  calories: { type: 'INTEGER' },
+                  proteinGrams: { type: 'INTEGER' },
+                  carbsGrams: { type: 'INTEGER' },
+                  fatGrams: { type: 'INTEGER' },
+                },
+              },
             },
           },
         },

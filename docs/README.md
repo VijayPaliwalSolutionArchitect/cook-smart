@@ -8,6 +8,9 @@ Welcome to the **CookSmart** documentation suite. This folder contains both the 
 - [Client Demo Enhancement Roadmap](./CLIENT_DEMO_ENHANCEMENTS.md) — prioritized **AI-Sidecar**, Cook Mode, and SaaS upgrades for client presentations.
 - [Sprint 1 — AI Cooking Sidecar & Hands-Free Cook Mode](./SPRINT_1_COOK_MODE_AND_SIDECAR.md) — implementation & test guide for Sprint 1 features.
 
+## 4. Roadmap & Future Updates (`docs/roadmap/`)
+- [Future Updates & Phase 2+ Roadmap](./roadmap/FUTURE_UPDATES.md) — cloud sync, Resend emails, Admin analytics, barcode scanner, and EAS Hosting / Store release plan.
+
 ## 1. Product & Planning Documents
 - [Product Requirements Document (PRD)](./product/PRD.md)
 - [Features & Functions Scope Matrix](./product/FEATURES_SCOPE_MATRIX.md)

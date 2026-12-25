@@ -16,6 +16,8 @@ import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme/t
 import { GeminiRecipeError } from '@/types/recipe';
 
 const PANTRY_STAPLES = ['Garlic', 'Spinach', 'Pasta', 'Eggs', 'Lemon', 'Onion'];
+const SAMPLE_PANTRY = ['Chicken Breast', 'Cherry Tomatoes', 'Garlic', 'Fresh Basil', 'Pasta'];
+const DIETARY_CHIPS = ['Quick <20m', 'High-Protein', 'Vegetarian', 'Vegan', 'Jain', 'Gluten-Free'] as const;
 
 export default function IngredientInputScreen() {
   const router = useRouter();
@@ -26,9 +28,23 @@ export default function IngredientInputScreen() {
     setActiveRecipe,
   } = useRecipeStore();
   const [inputText, setInputText] = useState('');
+  const [selectedDietary, setSelectedDietary] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isRetryable, setIsRetryable] = useState(false);
+
+  const toggleDietary = (tag: string) => {
+    setSelectedDietary((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
+    );
+  };
+
+  const handleFillSamplePantry = async () => {
+    setErrorMessage(null);
+    for (const item of SAMPLE_PANTRY) {
+      await addPantryIngredient(item);
+    }
+  };
 
   const handleAddFromInput = async () => {
     const parts = inputText
@@ -63,7 +79,10 @@ export default function IngredientInputScreen() {
 
     setIsLoading(true);
     try {
-      const recipe = await generateRecipeFromIngredients({ ingredients: combined });
+      const recipe = await generateRecipeFromIngredients({
+        ingredients: combined,
+        dietaryPreference: selectedDietary.length > 0 ? selectedDietary.join(', ') : undefined,
+      });
       setActiveRecipe(recipe);
       router.push('/(tabs)/recipe');
     } catch (err) {
@@ -119,9 +138,19 @@ export default function IngredientInputScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            Active Pantry ({pantryIngredients.length})
-          </Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>
+              Active Pantry ({pantryIngredients.length})
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Fill Sample Pantry"
+              onPress={handleFillSamplePantry}
+              style={styles.sampleBtn}
+            >
+              <Text style={styles.sampleBtnText}>Fill Sample Pantry</Text>
+            </Pressable>
+          </View>
           <View style={styles.chipWrap}>
             {pantryIngredients.map((item) => (
               <Pressable
@@ -134,6 +163,28 @@ export default function IngredientInputScreen() {
                 <Text style={styles.activeChipText}>{item} ×</Text>
               </Pressable>
             ))}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Dietary & Time Preferences</Text>
+          <View style={styles.chipWrap}>
+            {DIETARY_CHIPS.map((tag) => {
+              const active = selectedDietary.includes(tag);
+              return (
+                <Pressable
+                  key={tag}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => toggleDietary(tag)}
+                  style={[styles.stapleChip, active && styles.dietaryChipActive]}
+                >
+                  <Text style={[styles.stapleChipText, active && styles.dietaryChipTextActive]}>
+                    {tag}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
         </View>
 
@@ -244,6 +295,19 @@ const styles = StyleSheet.create({
   },
   addBtnText: { ...typography.label, color: colors.primary, fontWeight: '700' },
   section: { gap: spacing.xs },
+  sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
+  sampleBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.chip,
+    backgroundColor: colors.elevated,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    justifyContent: 'center',
+  },
+  sampleBtnText: { ...typography.label, color: colors.primary, fontWeight: '700' },
+  dietaryChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  dietaryChipTextActive: { color: colors.onPrimary, fontWeight: '700' },
   sectionTitle: { ...typography.h3, color: colors.textPrimary },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   activeChip: {

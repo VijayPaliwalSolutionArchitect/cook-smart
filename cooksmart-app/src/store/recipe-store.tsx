@@ -7,10 +7,13 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   CmsBannerRecord,
   cmsRepo,
+  GroceryItemRecord,
+  groceryRepo,
   pantryRepo,
   recipeRepo,
 } from '@/db/repositories';
 import { RecipeResponse } from '@/types/recipe';
+import { findMissingIngredients } from '@/utils/grocery-diff';
 
 interface RecipeContextValue {
   isHydrated: boolean;
@@ -18,11 +21,15 @@ interface RecipeContextValue {
   setActiveRecipe: (recipe: RecipeResponse) => void;
   savedRecipes: RecipeResponse[];
   pantryIngredients: string[];
+  groceryItems: GroceryItemRecord[];
   cmsBanners: CmsBannerRecord[];
   isSaved: (id: string) => boolean;
   toggleSave: (recipe: RecipeResponse) => Promise<void>;
   addPantryIngredient: (name: string) => Promise<void>;
   removePantryIngredient: (name: string) => Promise<void>;
+  addMissingToGroceryList: (recipe: RecipeResponse) => Promise<number>;
+  toggleGroceryItem: (id: number, checked: boolean) => Promise<void>;
+  clearCheckedGrocery: () => Promise<void>;
   refreshAll: () => Promise<void>;
 }
 
@@ -33,17 +40,20 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
   const [savedRecipes, setSavedRecipes] = useState<RecipeResponse[]>([]);
   const [activeRecipe, setActiveRecipe] = useState<RecipeResponse | null>(null);
   const [pantryIngredients, setPantryIngredients] = useState<string[]>([]);
+  const [groceryItems, setGroceryItems] = useState<GroceryItemRecord[]>([]);
   const [cmsBanners, setCmsBanners] = useState<CmsBannerRecord[]>([]);
 
   const refreshAll = useCallback(async () => {
-    const [recipes, pantry, banners] = await Promise.all([
+    const [recipes, pantry, grocery, banners] = await Promise.all([
       recipeRepo.listSaved(),
       pantryRepo.list(),
+      groceryRepo.list(),
       cmsRepo.listBanners(),
     ]);
     setSavedRecipes(recipes);
     setActiveRecipe((prev) => prev ?? recipes[0] ?? null);
     setPantryIngredients(pantry.map((p) => p.name));
+    setGroceryItems(grocery);
     setCmsBanners(banners.filter((b) => b.is_active === 1));
   }, []);
 
@@ -80,6 +90,26 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
+  const addMissingToGroceryList = async (recipe: RecipeResponse): Promise<number> => {
+    const missing = findMissingIngredients(recipe.ingredients, pantryIngredients);
+    if (missing.length === 0) return 0;
+    await groceryRepo.addMany(missing);
+    setGroceryItems(await groceryRepo.list());
+    return missing.length;
+  };
+
+  const toggleGroceryItem = async (id: number, checked: boolean) => {
+    await groceryRepo.toggleChecked(id, checked);
+    setGroceryItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, checked: checked ? 1 : 0 } : item)),
+    );
+  };
+
+  const clearCheckedGrocery = async () => {
+    await groceryRepo.clearChecked();
+    setGroceryItems((prev) => prev.filter((item) => item.checked === 0));
+  };
+
   return (
     <RecipeContext.Provider
       value={{
@@ -88,11 +118,15 @@ export function RecipeProvider({ children }: { children: React.ReactNode }) {
         setActiveRecipe,
         savedRecipes,
         pantryIngredients,
+        groceryItems,
         cmsBanners,
         isSaved,
         toggleSave,
         addPantryIngredient,
         removePantryIngredient,
+        addMissingToGroceryList,
+        toggleGroceryItem,
+        clearCheckedGrocery,
         refreshAll,
       }}
     >

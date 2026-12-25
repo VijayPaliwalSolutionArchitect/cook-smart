@@ -50,6 +50,14 @@ export interface EmailTemplateRecord {
   updated_at: string;
 }
 
+export interface GroceryItemRecord {
+  id: number;
+  item: string;
+  quantity: string;
+  checked: number;
+  created_at: string;
+}
+
 interface SavedRecipeRow {
   id: string;
   title: string;
@@ -285,5 +293,41 @@ export const emailRepo = {
       `UPDATE email_templates SET subject = ?, body_markdown = ?, updated_at = datetime('now') WHERE id = ?;`,
       [subject, bodyMarkdown, id],
     );
+  },
+};
+
+export const groceryRepo = {
+  async list(): Promise<GroceryItemRecord[]> {
+    const db = await getDatabase();
+    return db.getAllAsync<GroceryItemRecord>(
+      'SELECT * FROM grocery_items ORDER BY checked ASC, created_at DESC;',
+    );
+  },
+
+  async addMany(items: Array<{ item: string; quantity: string }>): Promise<void> {
+    const db = await getDatabase();
+    for (const entry of items) {
+      const clean = entry.item.trim();
+      if (!clean) continue;
+      await db.runAsync(
+        `INSERT INTO grocery_items (item, quantity, checked)
+         VALUES (?, ?, 0)
+         ON CONFLICT(item) DO UPDATE SET quantity = excluded.quantity, checked = 0;`,
+        [clean, entry.quantity.trim()],
+      );
+    }
+  },
+
+  async toggleChecked(id: number, checked: boolean): Promise<void> {
+    const db = await getDatabase();
+    await db.runAsync('UPDATE grocery_items SET checked = ? WHERE id = ?;', [
+      checked ? 1 : 0,
+      id,
+    ]);
+  },
+
+  async clearChecked(): Promise<void> {
+    const db = await getDatabase();
+    await db.runAsync('DELETE FROM grocery_items WHERE checked = 1;');
   },
 };

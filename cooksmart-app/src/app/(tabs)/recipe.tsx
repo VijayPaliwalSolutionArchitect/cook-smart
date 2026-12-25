@@ -8,8 +8,9 @@ import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme/t
 
 export default function RecipeResultScreen() {
   const router = useRouter();
-  const { activeRecipe, setActiveRecipe, isSaved, toggleSave } = useRecipeStore();
+  const { activeRecipe, setActiveRecipe, isSaved, toggleSave, addMissingToGroceryList } = useRecipeStore();
   const [sidecarOpen, setSidecarOpen] = useState(false);
+  const [groceryNotice, setGroceryNotice] = useState<string | null>(null);
 
   if (!activeRecipe) {
     return (
@@ -67,6 +68,23 @@ export default function RecipeResultScreen() {
           </View>
         </View>
 
+        {activeRecipe.nutrition && (
+          <View style={styles.macroRow}>
+            <View style={styles.macroPill}>
+              <Text style={styles.macroText}>{activeRecipe.nutrition.calories} kcal</Text>
+            </View>
+            <View style={styles.macroPill}>
+              <Text style={styles.macroText}>{activeRecipe.nutrition.proteinGrams}g Protein</Text>
+            </View>
+            <View style={styles.macroPill}>
+              <Text style={styles.macroText}>{activeRecipe.nutrition.carbsGrams}g Carbs</Text>
+            </View>
+            <View style={styles.macroPill}>
+              <Text style={styles.macroText}>{activeRecipe.nutrition.fatGrams}g Fat</Text>
+            </View>
+          </View>
+        )}
+
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: saved }}
@@ -100,9 +118,26 @@ export default function RecipeResultScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>
-            Ingredients ({activeRecipe.ingredients.length})
-          </Text>
+          <View style={styles.ingredientsHeader}>
+            <Text style={styles.sectionTitle}>
+              Ingredients ({activeRecipe.ingredients.length})
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={async () => {
+                const added = await addMissingToGroceryList(activeRecipe);
+                setGroceryNotice(
+                  added > 0
+                    ? `Added ${added} missing item${added === 1 ? '' : 's'} to Grocery List.`
+                    : 'All ingredients are already in your pantry!',
+                );
+              }}
+              style={styles.groceryBtn}
+            >
+              <Text style={styles.groceryBtnText}>+ Missing to Grocery</Text>
+            </Pressable>
+          </View>
+          {groceryNotice && <Text style={styles.groceryNotice}>{groceryNotice}</Text>}
           {activeRecipe.ingredients.map((ing, idx) => (
             <View key={`${ing.item}-${idx}`} style={styles.ingredientRow}>
               <Text style={styles.ingredientItem}>{ing.item}</Text>
@@ -165,6 +200,28 @@ const styles = StyleSheet.create({
   },
   statValue: { ...typography.label, color: colors.primary, fontWeight: '700' },
   statLabel: { ...typography.label, color: colors.textMuted, fontSize: 12 },
+  macroRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  macroPill: {
+    backgroundColor: colors.elevated,
+    borderColor: colors.borderSubtle,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  macroText: { ...typography.label, color: colors.textSecondary, fontSize: 12 },
+  ingredientsHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
+  groceryBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.chip,
+    backgroundColor: colors.elevated,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    justifyContent: 'center',
+  },
+  groceryBtnText: { ...typography.label, color: colors.primary, fontSize: 13 },
+  groceryNotice: { ...typography.label, color: colors.accentSuccess },
   saveBtn: {
     minHeight: 48,
     borderRadius: radius.card,

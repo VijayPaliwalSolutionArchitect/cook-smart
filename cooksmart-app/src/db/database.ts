@@ -10,7 +10,7 @@
 import * as SQLite from 'expo-sqlite';
 
 const DB_NAME = 'cooksmart.db';
-const TARGET_SCHEMA_VERSION = 2;
+const TARGET_SCHEMA_VERSION = 3;
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 let initialized = false;
@@ -118,6 +118,22 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
 
       CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
       CREATE INDEX IF NOT EXISTS idx_cms_banners_active ON cms_banners (is_active, sort_order);
+    `);
+  }
+
+  if (currentVersion < 3) {
+    await db.execAsync(`
+      -- 7. Smart Grocery List items (missing ingredients from recipes)
+      CREATE TABLE IF NOT EXISTS grocery_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        item TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        quantity TEXT NOT NULL DEFAULT '',
+        checked INTEGER NOT NULL DEFAULT 0 CHECK (checked IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_grocery_checked
+        ON grocery_items (checked, created_at DESC);
     `);
   }
 

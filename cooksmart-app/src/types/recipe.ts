@@ -20,6 +20,13 @@ export interface RecipeIngredient {
   quantity: string;
 }
 
+export interface RecipeNutrition {
+  calories: number;
+  proteinGrams: number;
+  carbsGrams: number;
+  fatGrams: number;
+}
+
 export interface RecipeResponse {
   id: string;
   name: string;
@@ -28,6 +35,7 @@ export interface RecipeResponse {
   cookingTimeMinutes: number;
   servings: number;
   difficulty: 'Easy' | 'Medium' | 'Hard';
+  nutrition?: RecipeNutrition;
   category?: string;
   imageUri?: string;
 }
